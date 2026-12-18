@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GridTab — Параллельный просмотр</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/split.css">
+  <script src="js/zero-flash.js"></script>
+</head>
+<body class="split-body">
+  <header class="split-bar">
+    <a class="split-home" id="split-home" href="newtab.html?nosplit=1" title="Вернуться к сетке плиток">⊞ Сетка</a>
+    <span class="split-title">Параллельный просмотр</span>
+    <div class="split-actions">
+      <button type="button" id="split-orient" class="split-btn" title="Горизонтально / вертикально (Alt+O)">⇄ Расположение</button>
+      <button type="button" id="split-swap" class="split-btn" title="Поменять панели местами (Alt+W)">⇆ Поменять</button>
+      <button type="button" id="split-native" class="split-btn accent" hidden title="Открыть эту пару в нативном параллельном просмотре Chrome">◧ Нативный сплит Chrome</button>
+      <button type="button" id="split-windows" class="split-btn" title="Открыть два обычных окна Chrome рядом (работает для любых сайтов)">🗗 Два окна рядом</button>
+      <button type="button" id="split-access" class="split-btn accent" hidden title="Разрешить расширению показывать сайты внутри панелей">🔓 Разрешить сайты</button>
+    </div>
+  </header>
+
+  <main id="split-root" class="split-root horizontal">
+    <section class="split-pane" id="pane-a" data-pane="a"></section>
+    <div class="split-divider" id="split-divider" role="separator" aria-orientation="vertical" title="Потяните, чтобы изменить ширину. Двойной клик — 50/50"></div>
+    <section class="split-pane" id="pane-b" data-pane="b"></section>
+    <div class="split-drag-shield" id="split-shield" hidden></div>
+  </main>
+
+  <div id="split-note" class="split-note" hidden></div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/native-split.js"></script>
+  <script src="js/split.js"></script>
+</body>
+</html>

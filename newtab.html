@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-preset="glass">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Новая вкладка — GridTab</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0b0d12;
+      color: #e6e9ef;
+      overflow: hidden;
+    }
+  </style>
+  <link rel="preconnect" href="https://www.google.com" crossorigin>
+  <link rel="preconnect" href="https://suggestqueries.google.com" crossorigin>
+  <link rel="dns-prefetch" href="https://www.gstatic.com">
+  <script src="js/zero-flash.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="wallpaper-layer" class="wallpaper-layer" aria-hidden="true"></div>
+  <div id="wallpaper-scrim" class="wallpaper-scrim" aria-hidden="true"></div>
+  <canvas id="bg-anim-canvas" class="bg-anim-canvas" aria-hidden="true" hidden></canvas>
+
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <nav id="spaces-nav" class="spaces-nav" aria-label="Рабочие пространства"></nav>
+        <button id="btn-add-space" class="icon-btn subtle" title="Добавить пространство" aria-label="Добавить пространство">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-command" class="cmd-trigger" title="Универсальный поиск: сайты, вкладки, закладки, калькулятор (Ctrl+K или /)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Поиск, вкладки, =калькулятор...</span>
+          <kbd>Ctrl+K</kbd>
+        </button>
+        <button id="btn-undo" class="icon-btn" title="Отменить действие (Ctrl+Z)" aria-label="Отменить" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="btn-lock" class="icon-btn" title="Режим блокировки сетки (защита от случайных сдвигов)" aria-label="Блокировка сетки">
+          <svg id="icon-unlocked" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+          <svg id="icon-locked" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+        <button id="btn-clean-tabs" class="icon-btn clean-btn" title="Закрыть неиспользуемые вкладки" aria-label="Закрыть неиспользуемые вкладки">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+          <span id="clean-tabs-badge" class="clean-badge" hidden>0</span>
+        </button>
+        <button id="btn-split" class="icon-btn" title="Параллельный просмотр: GridTab справа (нативный Split View Chrome; плитку можно перетащить к правому краю)" aria-label="Параллельный просмотр">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16"/></svg>
+        </button>
+        <button id="btn-add-quick" class="icon-btn" title="Добавить плитку, сценарий, виджет или зону" aria-label="Добавить">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" title="Настройки сетки, модулей и бэкапа" aria-label="Настройки">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Умная поисковая строка Google (картинка + текст, голос, подсказки, Режим ИИ) -->
+    <section id="chrome-search-wrap" class="chrome-search-wrap" aria-label="Поиск Google">
+      <form id="chrome-search-form" class="chrome-search-bar" autocomplete="off">
+        <div class="engine-picker-wrap">
+          <button type="button" id="btn-search-engine" class="search-engine-btn" title="Поисковик: Google (нажмите, чтобы сменить)" aria-label="Выбрать поисковую систему"></button>
+          <div id="search-engine-menu" class="engine-menu" hidden role="menu"></div>
+        </div>
+
+        <!-- Встроенный чип прикреплённой картинки (как на google.com: картинка + текст сразу в строке) -->
+        <div id="search-img-chip" class="search-img-chip" hidden>
+          <img id="search-img-thumb" alt="Прикреплённая картинка">
+          <span id="search-img-name"></span>
+          <button type="button" id="btn-search-img-remove" class="search-img-remove" title="Убрать картинку (Backspace)" aria-label="Убрать картинку">×</button>
+        </div>
+
+        <input
+          id="chrome-search-input"
+          type="text"
+          placeholder="Поиск в Google, URL или Ctrl+V картинку..."
+          aria-label="Поиск в Google или введите URL"
+          spellcheck="false"
+        >
+
+        <div class="search-actions">
+          <button type="button" id="btn-search-clear" class="search-icon-btn" title="Очистить" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+
+          <!-- Голосовой поиск -->
+          <button type="button" id="btn-voice-search" class="search-icon-btn" title="Голосовой поиск" aria-label="Голосовой поиск">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <rect x="9" y="2.5" width="6" height="11" rx="3" fill="#4285F4"/>
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" stroke="#EA4335" stroke-width="2" stroke-linecap="round"/>
+              <path d="M12 18v3.5M8.5 21.5h7" stroke="#34A853" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <!-- Поиск по картинке (Google Lens — прикрепить картинку прямо в строку) -->
+          <button type="button" id="btn-google-lens" class="search-icon-btn" title="Поиск по картинке (Google Объектив: файл, URL или Ctrl+V)" aria-label="Поиск по картинке">
+            <svg width="20" height="20" viewBox="0 0 24 24">
+              <circle cx="12" cy="13" r="3.2" fill="#4285F4"/>
+              <path fill="#EA4335" d="M9.5 4h5l1.4 2H19a2 2 0 0 1 2 2v3h-2V8h-4.1l-1.4-2h-3L9.1 8H5v3H3V8a2 2 0 0 1 2-2h3.1L9.5 4z"/>
+              <path fill="#FBBC05" d="M5 11v6a2 2 0 0 0 2 2h4v2H7a4 4 0 0 1-4-4v-6h2z"/>
+              <path fill="#34A853" d="M19 11v6a2 2 0 0 1-2 2h-1v2h1a4 4 0 0 0 4-4v-6h-2z"/>
+              <circle cx="17.5" cy="16.5" r="1.5" fill="#34A853"/>
+            </svg>
+          </button>
+
+          <!-- Пункт Режим ИИ (Google AI Mode — работает и с текстом, и с картинкой + текстом!) -->
+          <button type="button" id="btn-google-ai" class="ai-mode-pill" title="Режим ИИ Google (Shift+Enter — работает с картинкой и текстом)">
+            <svg class="ai-spark-icon" width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="url(#aiSparkGrad)"/>
+              <defs>
+                <linearGradient id="aiSparkGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#4285F4"/>
+                  <stop offset="0.5" stop-color="#9B72CB"/>
+                  <stop offset="1" stop-color="#D96570"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span>Режим ИИ</span>
+          </button>
+        </div>
+
+        <!-- Выпадающий список подсказок, истории, калькулятора и категорий -->
+        <div id="search-suggest" class="search-suggest" hidden role="listbox"></div>
+
+        <!-- Встроенный поповер Google Lens прямо под строкой поиска (как на google.com) -->
+        <div id="lens-popover" class="lens-popover" hidden role="dialog" aria-label="Поиск по картинке Google Объектив">
+          <div class="lens-pop-head">
+            <span>Поиск по картинке — прикрепите и добавьте текст в строке выше</span>
+            <button type="button" id="btn-lens-close" class="icon-btn sm" aria-label="Закрыть">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="lens-dropzone" class="lens-dropzone" tabindex="0" title="Нажмите, чтобы выбрать файл">
+            <input id="lens-file-input" type="file" accept="image/*" hidden>
+            <div class="lens-drop-icon">🖼️</div>
+            <div class="lens-drop-text">Перетащите картинку сюда, нажмите <strong>Ctrl+V</strong> в любом месте или</div>
+            <button type="button" id="btn-lens-pick" class="btn secondary sm-btn">Выбрать файл</button>
+          </div>
+          <div class="lens-divider"><span>или ссылка на изображение</span></div>
+          <div id="lens-url-form" class="lens-url-row">
+            <input id="lens-url-input" type="url" placeholder="https://example.com/photo.jpg" autocomplete="off">
+            <button type="button" id="btn-lens-attach-url" class="btn secondary sm-btn" title="Прикрепить к строке, чтобы дописать текст">Прикрепить</button>
+            <button type="button" id="btn-lens-go-url" class="btn primary sm-btn">Найти</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <main id="stage" class="stage">
+      <div id="grid-container" class="grid-container" role="grid" aria-label="Сетка закладок">
+        <div id="grid-cells" class="grid-cells" aria-hidden="true"></div>
+        <div id="grid-zones" class="grid-zones"></div>
+        <div id="grid-ghost" class="grid-ghost" hidden></div>
+        <div id="grid-items" class="grid-items"></div>
+      </div>
+    </main>
+
+    <footer class="bottom-hint">
+      <div id="space-dots" class="space-dots" aria-label="Переключатель экранов"></div>
+      <span class="hint-tip">Удерживайте <kbd>Alt</kbd> для быстрого выбора клавишами</span>
+    </footer>
+  </div>
+
+  <!-- Контекстное меню -->
+  <div id="context-menu" class="context-menu" hidden role="menu"></div>
+
+  <!-- Поповер папки -->
+  <div id="folder-overlay" class="modal-backdrop" hidden>
+    <div id="folder-modal" class="folder-popover" role="dialog" aria-modal="true">
+      <div class="folder-header">
+        <div class="folder-title-wrap">
+          <span id="folder-color-dot" class="folder-color-dot"></span>
+          <input id="folder-title-input" class="folder-title-input" type="text" maxlength="40" aria-label="Название папки">
+        </div>
+        <div class="folder-actions">
+          <button id="btn-folder-add" class="icon-btn sm" title="Добавить сайт в папку">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button id="btn-folder-color" class="icon-btn sm" title="Цвет папки">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/></svg>
+          </button>
+          <button id="btn-folder-close" class="icon-btn sm" title="Закрыть (Esc)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="folder-color-picker" class="color-swatches" hidden></div>
+      <div id="folder-grid" class="folder-grid"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно создания/редактирования плитки / сценария / виджета / зоны -->
+  <div id="tile-modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal wide-sm" role="dialog" aria-modal="true" aria-labelledby="tile-modal-title">
+      <div class="modal-header">
+        <h2 id="tile-modal-title">Новый элемент</h2>
+        <button class="icon-btn sm modal-close" data-close="tile-modal-backdrop" aria-label="Закрыть">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="tile-form" class="modal-body">
+        <div id="tile-type-tabs" class="segmented">
+          <button type="button" class="seg-btn active" data-kind="link">Ссылка</button>
+          <button type="button" class="seg-btn" data-kind="folder">Папка</button>
+          <button type="button" class="seg-btn" data-kind="scenario">Сценарий</button>
+          <button type="button" class="seg-btn" data-kind="split">Сплит ◧</button>
+          <button type="button" class="seg-btn" data-kind="widget">Виджет</button>
+          <button type="button" class="seg-btn" data-kind="zone">Зона</button>
+        </div>
+
+        <!-- Поля для ссылки -->
+        <div id="fields-link" class="field-group">
+          <label class="field">
+            <span>URL сайта</span>
+            <input id="input-url" type="text" placeholder="https://github.com" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Название</span>
+            <input id="input-title" type="text" placeholder="GitHub" maxlength="48" autocomplete="off">
+          </label>
+
+          <div class="field">
+            <span>Размер плитки</span>
+            <div class="segmented sm" id="size-picker">
+              <button type="button" class="seg-btn active" data-size="1x1">1×1</button>
+              <button type="button" class="seg-btn" data-size="2x1">2×1</button>
+              <button type="button" class="seg-btn" data-size="2x2">2×2</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span>Иконка</span>
+            <div class="segmented sm" id="icon-mode-picker">
+              <button type="button" class="seg-btn active" data-mode="auto">Авто</button>
+              <button type="button" class="seg-btn" data-mode="monogram">Буквы</button>
+              <button type="button" class="seg-btn" data-mode="emoji">Эмодзи</button>
+              <button type="button" class="seg-btn" data-mode="custom">PNG/SVG</button>
+            </div>
+          </div>
+
+          <div id="icon-extra-monogram" class="field-row" hidden>
+            <label class="field flex-1">
+              <span>1–2 буквы</span>
+              <input id="input-monogram" type="text" maxlength="2" placeholder="GH">
+            </label>
+            <label class="field">
+              <span>Цвет</span>
+              <input id="input-icon-color" type="color" value="#3b82f6">
+            </label>
+          </div>
+
+          <div id="icon-extra-emoji" class="field-row" hidden>
+            <label class="field flex-1">
+              <span>Эмодзи</span>
+              <input id="input-emoji" type="text" maxlength="4" placeholder="🚀">
+            </label>
+            <label class="field">
+              <span>Фон</span>
+              <input id="input-emoji-bg" type="color" value="#1e293b">
+            </label>
+          </div>
+
+          <div id="icon-extra-custom" class="field" hidden>
+            <div class="file-upload-row">
+              <input id="input-custom-file" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden>
+              <button type="button" id="btn-pick-icon-file" class="btn secondary">Выбрать файл PNG / SVG</button>
+              <div id="custom-icon-preview" class="custom-icon-preview"></div>
+            </div>
+          </div>
+
+          <div class="optional-box">
+            <label class="toggle-row">
+              <input id="input-healthcheck" type="checkbox">
+              <span>Живой статус сервиса (Healthcheck: пинг и точка доступности)</span>
+            </label>
+            <label class="field">
+              <span>RSS / Atom фид (опционально — бейдж непрочитанного)</span>
+              <input id="input-rss-url" type="text" placeholder="https://habr.com/ru/rss/all/all/" autocomplete="off">
+            </label>
+          </div>
+        </div>
+
+        <!-- Поля для папки -->
+        <div id="fields-folder" class="field-group" hidden>
+          <label class="field">
+            <span>Название папки</span>
+            <input id="input-folder-title" type="text" placeholder="Инструменты" maxlength="40" autocomplete="off">
+          </label>
+          <div class="field">
+            <span>Акцентный цвет</span>
+            <div id="new-folder-colors" class="color-swatches"></div>
+          </div>
+        </div>
+
+        <!-- Поля для плитки-сценария (Multi-launch) -->
+        <div id="fields-scenario" class="field-group" hidden>
+          <label class="field">
+            <span>Название сценария</span>
+            <input id="input-scenario-title" type="text" placeholder="Утренний старт" maxlength="40" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Сайты (по одному URL в строке, 2–8 шт.)</span>
+            <textarea id="input-scenario-urls" class="textarea-input" rows="4" placeholder="https://mail.google.com&#10;https://calendar.google.com&#10;https://github.com"></textarea>
+          </label>
+          <label class="toggle-row">
+            <input id="input-scenario-group" type="checkbox" checked>
+            <span>Открывать в новой цветной группе вкладок Chrome</span>
+          </label>
+          <div class="field-row">
+            <label class="field flex-1">
+              <span>Цвет группы вкладок</span>
+              <select id="input-scenario-gcolor" class="select-input">
+                <option value="blue">Синий</option>
+                <option value="purple">Фиолетовый</option>
+                <option value="cyan">Бирюзовый</option>
+                <option value="green">Зелёный</option>
+                <option value="orange">Оранжевый</option>
+                <option value="pink">Розовый</option>
+                <option value="red">Красный</option>
+                <option value="yellow">Жёлтый</option>
+                <option value="grey">Серый</option>
+              </select>
+            </label>
+            <div class="field">
+              <span>Размер</span>
+              <div class="segmented sm" id="scenario-size-picker">
+                <button type="button" class="seg-btn active" data-size="1x1">1×1</button>
+                <button type="button" class="seg-btn" data-size="2x1">2×1</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Поля для ярлыка параллельного просмотра -->
+        <div id="fields-split" class="field-group" hidden>
+          <label class="field">
+            <span>Название ярлыка</span>
+            <input id="input-split-title" type="text" placeholder="Работа + музыка" maxlength="48" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Левый сайт (URL)</span>
+            <input id="input-split-url-a" type="text" placeholder="https://github.com" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Правый сайт (URL)</span>
+            <input id="input-split-url-b" type="text" placeholder="https://youtube.com" autocomplete="off">
+          </label>
+          <div class="field">
+            <span>Размер плитки</span>
+            <div class="segmented sm" id="split-size-picker">
+              <button type="button" class="seg-btn active" data-size="1x1">1×1</button>
+              <button type="button" class="seg-btn" data-size="2x1">2×1</button>
+              <button type="button" class="seg-btn" data-size="2x2">2×2</button>
+            </div>
+          </div>
+          <p class="field-hint">Клик по плитке откроет оба сайта рядом в нативном параллельном просмотре Chrome (на старом Chrome — во встроенных панелях).</p>
+        </div>
+
+        <!-- Поля для виджета -->
+        <div id="fields-widget" class="field-group" hidden>
+          <div class="field">
+            <span>Тип виджета (подгружается по требованию)</span>
+            <div class="widget-cards compact" id="widget-type-picker">
+              <button type="button" class="widget-card active" data-wtype="clock"><strong>Часы</strong><span>Flip / Matrix + пояса</span></button>
+              <button type="button" class="widget-card" data-wtype="weather"><strong>Погода</strong><span>Анимация, осадки, 5 дней</span></button>
+              <button type="button" class="widget-card" data-wtype="tasks"><strong>Задачи ★ G.Tasks</strong><span>Звёзды GTA SA + списки</span></button>
+              <button type="button" class="widget-card" data-wtype="calendar"><strong>Календарь</strong><span>Google Calendar · Далее</span></button>
+              <button type="button" class="widget-card" data-wtype="pomodoro"><strong>Помодоро</strong><span>Фоновый таймер + уведомл.</span></button>
+              <button type="button" class="widget-card" data-wtype="currency"><strong>Курсы / Крипта</strong><span>USD, RUB, GEL, BTC, ETH</span></button>
+              <button type="button" class="widget-card" data-wtype="status"><strong>Статус портов</strong><span>Пинг localhost и серверов</span></button>
+              <button type="button" class="widget-card" data-wtype="rss"><strong>RSS / GitHub</strong><span>Фиды и релизы репо</span></button>
+              <button type="button" class="widget-card" data-wtype="calc"><strong>Калькулятор</strong><span>Выражения и конвертер</span></button>
+              <button type="button" class="widget-card" data-wtype="sound"><strong>Звук / Радио</strong><span>Дождь, шум, Lo-Fi (фон)</span></button>
+              <button type="button" class="widget-card" data-wtype="sysinfo"><strong>Система</strong><span>Свободная оперативная память</span></button>
+              <button type="button" class="widget-card" data-wtype="spotify"><strong>Spotify</strong><span>Плеер и пресеты по ссылке</span></button>
+              <button type="button" class="widget-card" data-wtype="keep"><strong>Google Keep</strong><span>Быстрая заметка, Keep рядом</span></button>
+              <button type="button" class="widget-card" data-wtype="notes"><strong>Блокнот MD</strong><span>Scratchpad с Markdown</span></button>
+            </div>
+          </div>
+          <div class="field">
+            <span>Размер виджета</span>
+            <div class="segmented sm" id="widget-size-picker">
+              <button type="button" class="seg-btn" data-size="1x1">1×1</button>
+              <button type="button" class="seg-btn active" data-size="2x1">2×1</button>
+              <button type="button" class="seg-btn" data-size="2x2">2×2</button>
+              <button type="button" class="seg-btn" data-size="3x2">3×2</button>
+              <button type="button" class="seg-btn" data-size="3x3">3×3</button>
+              <button type="button" class="seg-btn" data-size="4x2">4×2</button>
+              <button type="button" class="seg-btn" data-size="4x3">4×3</button>
+              <button type="button" class="seg-btn" data-size="5x3">5×3</button>
+            </div>
+          </div>
+          <label id="field-weather-city" class="field" hidden>
+            <span>Город (Open-Meteo)</span>
+            <input id="input-weather-city" type="text" placeholder="Мурманск" autocomplete="off">
+          </label>
+          <div id="field-clock-opts" class="field-group" hidden>
+            <label class="field">
+              <span>Стиль часов</span>
+              <select id="input-clock-style" class="select-input">
+                <option value="classic">Классические</option>
+                <option value="flip">Перекидное табло (Flip)</option>
+                <option value="matrix">Матричный дисплей (LED)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Доп. часовые пояса (Название|TZ через запятую)</span>
+              <input id="input-clock-zones" type="text" placeholder="UTC|UTC, Лондон|Europe/London, Токио|Asia/Tokyo">
+            </label>
+            <label class="field">
+              <span>Город для восхода/заката</span>
+              <input id="input-clock-city" type="text" placeholder="Мурманск" autocomplete="off">
+            </label>
+          </div>
+          <label id="field-currency-pairs" class="field" hidden>
+            <span>Пары (через запятую)</span>
+            <input id="input-currency-pairs" type="text" placeholder="USD/RUB, USD/GEL, BTC, ETH">
+          </label>
+          <label id="field-status-targets" class="field" hidden>
+            <span>Сервисы (Название|URL, по одному в строке)</span>
+            <textarea id="input-status-targets" class="textarea-input" rows="3" placeholder="Localhost|http://localhost:9090&#10;GitHub|https://github.com"></textarea>
+          </label>
+          <label id="field-rss-source" class="field" hidden>
+            <span>URL RSS/Atom фида или GitHub-репозиторий (owner/repo)</span>
+            <input id="input-rss-source" type="text" placeholder="microsoft/vscode или https://qwkejkqwje1.github.io/gridtab-feed/feed.xml">
+          </label>
+          <label id="field-spotify-url" class="field" hidden>
+            <span>Ссылка Spotify (трек, альбом, плейлист, исполнитель, подкаст)</span>
+            <input id="input-spotify-url" type="text" placeholder="https://open.spotify.com/playlist/..." autocomplete="off">
+          </label>
+          <label id="field-sound-radio" class="field" hidden>
+            <span>URL аудиопотока для режима Радио</span>
+            <input id="input-sound-radio" type="text" placeholder="https://streams.ilovemusic.de/iloveradio17.mp3">
+          </label>
+        </div>
+
+        <!-- Поля для визуальной зоны -->
+        <div id="fields-zone" class="field-group" hidden>
+          <label class="field">
+            <span>Заголовок зоны</span>
+            <input id="input-zone-title" type="text" placeholder="Работа" maxlength="32" autocomplete="off">
+          </label>
+          <div class="field-row">
+            <label class="field flex-1">
+              <span>Ширина (колонок)</span>
+              <input id="input-zone-w" type="number" min="1" max="12" value="3">
+            </label>
+            <label class="field flex-1">
+              <span>Высота (строк)</span>
+              <input id="input-zone-h" type="number" min="1" max="8" value="2">
+            </label>
+          </div>
+          <div class="field">
+            <span>Цвет подложки</span>
+            <div id="zone-colors" class="color-swatches"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-tile-delete" class="btn danger" hidden>Удалить</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn ghost" data-close="tile-modal-backdrop">Отмена</button>
+          <button type="submit" class="btn primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Панель настроек -->
+  <div id="settings-backdrop" class="modal-backdrop" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-header">
+        <h2 id="settings-title">Настройки GridTab</h2>
+        <button class="icon-btn sm modal-close" data-close="settings-backdrop" aria-label="Закрыть">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body settings-body">
+        <section class="settings-section">
+          <h3>Сетка</h3>
+          <div class="range-grid">
+            <label class="range-field">
+              <div class="range-head"><span>Колонки</span><strong id="val-cols">10</strong></div>
+              <input id="set-cols" type="range" min="6" max="16" step="1">
+            </label>
+            <label class="range-field">
+              <div class="range-head"><span>Строки</span><strong id="val-rows">5</strong></div>
+              <input id="set-rows" type="range" min="4" max="8" step="1">
+            </label>
+            <label class="range-field">
+              <div class="range-head"><span>Размер плитки</span><strong id="val-tileSize">88px</strong></div>
+              <input id="set-tileSize" type="range" min="48" max="124" step="4">
+            </label>
+            <label class="range-field">
+              <div class="range-head"><span>Отступы</span><strong id="val-gap">14px</strong></div>
+              <input id="set-gap" type="range" min="6" max="28" step="2">
+            </label>
+          </div>
+          <div class="preset-row">
+            <span>Пресеты:</span>
+            <button type="button" class="chip" data-preset="6x4">6×4 Компакт</button>
+            <button type="button" class="chip" data-preset="10x5">10×5 Стандарт</button>
+            <button type="button" class="chip" data-preset="12x6">12×6 Плотная</button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>Модули (отключаемые)</h3>
+          <div class="modules-list">
+            <label class="toggle-row">
+              <input id="mod-searchBar" type="checkbox">
+              <span>Поисковая строка Google (Поиск, Google Lens, Режим ИИ)</span>
+            </label>
+            <label class="toggle-row">
+              <input id="mod-openTabs" type="checkbox">
+              <span>Индикатор уже открытых вкладок (точка на плитке)</span>
+            </label>
+            <label class="toggle-row">
+              <input id="mod-switchToOpenTab" type="checkbox">
+              <span>Обычный клик переключает на открытую вкладку (иначе — Alt+клик)</span>
+            </label>
+            <label class="toggle-row">
+              <input id="mod-widgets" type="checkbox">
+              <span>Отображать виджеты на сетке</span>
+            </label>
+            <label class="toggle-row">
+              <input id="mod-healthcheck" type="checkbox">
+              <span>Фоновый Healthcheck (статус и пинг сервисов)</span>
+            </label>
+            <label class="toggle-row">
+              <input id="mod-rss" type="checkbox">
+              <span>Счётчики непрочитанного RSS / Atom</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>Стиль, оформление и свой CSS</h3>
+          <div class="field">
+            <span>Пресет стиля</span>
+            <div class="segmented sm" id="set-preset-picker">
+              <button type="button" class="seg-btn active" data-style="glass">Стекло</button>
+              <button type="button" class="seg-btn" data-style="minimal">Минимализм</button>
+              <button type="button" class="seg-btn" data-style="terminal">Терминал</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field flex-1">
+              <span>Тема</span>
+              <div class="segmented sm" id="set-theme-picker">
+                <button type="button" class="seg-btn active" data-theme="dark">Тёмная</button>
+                <button type="button" class="seg-btn" data-theme="light">Светлая</button>
+              </div>
+            </div>
+            <label class="field">
+              <span>Цвет фона</span>
+              <input id="set-bgColor" type="color" value="#0b0d12">
+            </label>
+          </div>
+          <div class="range-grid">
+            <label class="range-field">
+              <div class="range-head"><span>Прозрачность плиток</span><strong id="val-tileOpacity">78%</strong></div>
+              <input id="set-tileOpacity" type="range" min="20" max="100" step="2">
+            </label>
+            <label class="range-field">
+              <div class="range-head"><span>Затемнение обоев</span><strong id="val-bgDim">40%</strong></div>
+              <input id="set-bgDim" type="range" min="0" max="85" step="5">
+            </label>
+          </div>
+          <label class="toggle-row">
+            <input id="set-showGridLines" type="checkbox">
+            <span>Показывать контуры пустых ячеек</span>
+          </label>
+          <label class="toggle-row">
+            <input id="set-splitOnNewTab" type="checkbox">
+            <span>Новая вкладка сразу открывается в параллельном просмотре (GridTab слева и справа, нативный Split View)</span>
+          </label>
+          <label class="toggle-row">
+            <input id="set-showQuickSites" type="checkbox">
+            <span>Показывать справа вверху 3 популярных и 3 недавних сайта</span>
+          </label>
+          <div class="field">
+            <span>Вкладка считается неиспользуемой, если не открывалась дольше</span>
+            <div class="field-row stale-row">
+              <input id="set-staleTabsValue" type="number" min="1" step="1" value="3" aria-label="Срок неиспользования вкладки">
+              <select id="set-staleTabsUnit" class="select-input" aria-label="Единица срока">
+                <option value="minutes">минут</option>
+                <option value="hours">часов</option>
+                <option value="days" selected>дней</option>
+              </select>
+              <div class="stale-presets" id="stale-presets">
+                <button type="button" class="chip" data-stale-minutes="60">1ч</button>
+                <button type="button" class="chip" data-stale-minutes="360">6ч</button>
+                <button type="button" class="chip" data-stale-minutes="1440">1д</button>
+                <button type="button" class="chip" data-stale-minutes="4320">3д</button>
+                <button type="button" class="chip" data-stale-minutes="10080">7д</button>
+                <button type="button" class="chip" data-stale-minutes="20160">14д</button>
+              </div>
+            </div>
+            <span class="field-hint" id="stale-hint"></span>
+          </div>
+          <label class="toggle-row">
+            <input id="set-staleSkipPinned" type="checkbox" checked>
+            <span>Не закрывать закреплённые вкладки</span>
+          </label>
+          <label class="toggle-row">
+            <input id="set-staleSkipAudible" type="checkbox" checked>
+            <span>Не закрывать вкладки со звуком</span>
+          </label>
+          <label class="toggle-row">
+            <input id="set-staleCurrentWindowOnly" type="checkbox">
+            <span>Чистить только текущее окно</span>
+          </label>
+          <label class="toggle-row">
+            <input id="set-invisibleGrid" type="checkbox">
+            <span>Невидимая сетка (скрыть ячейки и «+», при перетаскивании появляется)</span>
+          </label>
+          <div class="wallpaper-controls">
+            <input id="input-wallpaper" type="file" accept="image/*" hidden>
+            <button type="button" id="btn-upload-wallpaper" class="btn secondary">Загрузить обои (IndexedDB)</button>
+            <button type="button" id="btn-clear-wallpaper" class="btn ghost">Убрать обои</button>
+          </div>
+          <label class="field">
+            <span>Пользовательский CSS</span>
+            <textarea id="set-customCss" class="textarea-input mono" rows="3" placeholder=".tile { border-radius: 8px; }"></textarea>
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <h3>Фоновая анимация (Canvas 2D, автопауза в фоне)</h3>
+          <div class="field-row">
+            <label class="field flex-1">
+              <span>Сцена</span>
+              <select id="anim-scene" class="select-input">
+                <option value="none">Выключено (0% CPU)</option>
+                <option value="rain">Дождь по стеклу</option>
+                <option value="stars">Звёздное небо</option>
+                <option value="waves">Градиентные волны</option>
+                <option value="crt">CRT-сканлайны</option>
+                <option value="matrix">Матричный дождь</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Цвет</span>
+              <input id="anim-color" type="color" value="#3b82f6">
+            </label>
+            <label class="field">
+              <span>FPS</span>
+              <select id="anim-fps" class="select-input">
+                <option value="20">20</option>
+                <option value="30" selected>30</option>
+                <option value="60">60</option>
+              </select>
+            </label>
+          </div>
+          <div class="range-grid">
+            <label class="range-field">
+              <div class="range-head"><span>Скорость</span><strong id="val-animSpeed">1.0×</strong></div>
+              <input id="anim-speed" type="range" min="0.3" max="2.5" step="0.1" value="1">
+            </label>
+            <label class="range-field">
+              <div class="range-head"><span>Плотность</span><strong id="val-animDensity">1.0×</strong></div>
+              <input id="anim-density" type="range" min="0.4" max="2.2" step="0.1" value="1">
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>Бэкап, импорт и автосинхронизация</h3>
+          <div class="backup-controls">
+            <button type="button" id="btn-export-json" class="btn secondary">Экспорт .json</button>
+            <input id="input-import-json" type="file" accept="application/json,.json" hidden>
+            <button type="button" id="btn-import-json" class="btn secondary">Импорт .json</button>
+            <button type="button" id="btn-import-bookmarks" class="btn secondary">Импорт закладок Chrome</button>
+            <button type="button" id="btn-reset-defaults" class="btn danger-ghost">Сбросить</button>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-card-head">
+              <strong>Локальное автосохранение (File System Access API)</strong>
+              <span id="fs-status" class="muted-tag">Не подключено</span>
+            </div>
+            <div class="backup-controls">
+              <button type="button" id="btn-fs-pick" class="btn secondary sm-btn">Выбрать файл автобэкапа</button>
+              <button type="button" id="btn-fs-clear" class="btn ghost sm-btn">Отключить</button>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-card-head">
+              <strong>Интеграция с Google (Tasks &amp; Calendar)</strong>
+              <span id="gauth-status" class="muted-tag">Не подключено</span>
+            </div>
+            <div class="field">
+              <span>Redirect URI (добавьте в Google Cloud → Web application OAuth Client ID)</span>
+              <div class="field-row">
+                <input id="gauth-redirect" type="text" class="flex-1 mono" readonly>
+                <button type="button" id="btn-gauth-copy" class="btn secondary sm-btn">Копировать</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <label class="field flex-1">
+                <span>Google OAuth Client ID (без правки manifest.json)</span>
+                <input id="gauth-client-id" type="text" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off">
+              </label>
+              <label class="field flex-1">
+                <span>Или быстрый Access Token (опционально)</span>
+                <input id="gauth-manual-token" type="password" placeholder="ya29.a0..." autocomplete="off">
+              </label>
+            </div>
+            <div class="backup-controls">
+              <button type="button" id="btn-gauth-connect" class="btn primary sm-btn">Сохранить и войти в Google</button>
+              <button type="button" id="btn-gauth-logout" class="btn ghost sm-btn">Выйти</button>
+              <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" class="btn secondary sm-btn btn-link">Google Cloud ↗</a>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-card-head">
+              <strong>Приватный GitHub Gist</strong>
+              <label class="toggle-inline">
+                <input id="gist-autosync" type="checkbox">
+                <span>Автосинк</span>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field flex-1">
+                <span>GitHub Token (scope: gist)</span>
+                <input id="gist-token" type="password" placeholder="ghp_...">
+              </label>
+              <label class="field flex-1">
+                <span>Gist ID (пусто = создать)</span>
+                <input id="gist-id" type="text" placeholder="автосоздание">
+              </label>
+            </div>
+            <div class="backup-controls">
+              <button type="button" id="btn-gist-push" class="btn secondary sm-btn">Сохранить в Gist</button>
+              <button type="button" id="btn-gist-pull" class="btn secondary sm-btn">Загрузить из Gist</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Универсальный лаунчер Ctrl+K -->
+  <div id="cmd-backdrop" class="modal-backdrop cmd-backdrop" hidden>
+    <div class="cmd-palette" role="dialog" aria-modal="true" aria-label="Универсальный поиск">
+      <div class="cmd-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmd-input" type="text" placeholder="Поиск плиток, вкладок, закладок · 12*45 · ai / gh / yt / w ..." autocomplete="off" spellcheck="false">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="cmd-results" class="cmd-results" role="listbox"></div>
+      <div class="cmd-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> выбор</span>
+        <span><kbd>Enter</kbd> открыть</span>
+        <span><kbd>ai</kbd> <kbd>gh</kbd> <kbd>yt</kbd> <kbd>w</kbd> поиск</span>
+        <span><kbd>2+2*5</kbd> калькулятор</span>
+      </div>
+    </div>
+  </div>
+
+  <aside id="quick-sites" class="quick-sites" hidden aria-label="Популярные и недавние сайты"></aside>
+  <div id="undo-toast" class="undo-toast" hidden role="status"></div>
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/google-auth.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/widgets.js"></script>
+  <script src="js/native-split.js"></script>
+  <script src="js/grid-dnd.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/bg-animator.js"></script>
+  <script src="js/search-bar.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/extras.js"></script>
+</body>
+</html>

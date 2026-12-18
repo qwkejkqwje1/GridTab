@@ -1,0 +1,78 @@
+{
+  "manifest_version": 3,
+  "name": "GridTab",
+  "version": "3.8.1",
+  "description": "Быстрая стартовая страница со свободной сеткой, умным поиском Google (картинка + текст, голос, Режим ИИ), задачами GTA SA со звёздами и Google Tasks OAuth, процедурными анимациями и модульными виджетами",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Добавить на GridTab",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "js/background.js"
+  },
+  "permissions": [
+    "storage",
+    "favicon",
+    "tabs",
+    "tabGroups",
+    "bookmarks",
+    "contextMenus",
+    "alarms",
+    "notifications",
+    "offscreen",
+    "identity",
+    "system.memory",
+    "topSites",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "https://suggestqueries.google.com/*",
+    "https://geocoding-api.open-meteo.com/*",
+    "https://api.open-meteo.com/*",
+    "https://open.er-api.com/*",
+    "https://api.coingecko.com/*",
+    "https://api.github.com/*",
+    "https://tasks.googleapis.com/*",
+    "https://www.googleapis.com/*",
+    "https://lens.google.com/*",
+    "https://nominatim.openstreetmap.org/*",
+    "https://www.google.com/*",
+    "https://qwkejkqwje1.github.io/*"
+  ],
+  "optional_permissions": [
+    "history"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "oauth2": {
+    "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/tasks",
+      "https://www.googleapis.com/auth/calendar.readonly"
+    ]
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAj4UYU87CBKvMQHrko+SysTt+emGobGKoEfFnOqwq+qkGLo9xH6GHs+DJcJcBsUP+AygB4VoSiX9JeCMIyvtj5RD0LhB/5ZgrLaUn9k7CkhKK+XnedwETvzSq6iZn781O7hHy2RZl0njiHK18yhm25Cvp+ztj1L2USeLw+2OAlJChrxHZU+ZieDHAdTCXmB3yR738GcCgNspEW08H2br8BUQpZN1l+qcFkU2llaDfxWj46ux3XUIxRcK/yZqDERp6k+st2N2MfRwPPEjre/Q+xxFR37oZ0Ndr1swxJtJ2jQXlIPkG/yquIz0q7g8nWxQWK74QEWEWJDLQ4yXjJRxIkQIDAQAB",
+  "commands": {
+    "open-split-grid": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Параллельный просмотр: GridTab справа"
+    }
+  }
+}

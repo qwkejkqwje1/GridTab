@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Добавить на GridTab</title>
+  <link rel="stylesheet" href="css/popup.css">
+</head>
+<body>
+  <div class="popup">
+    <div class="popup-head">
+      <strong>Добавить на GridTab</strong>
+      <span id="status-badge" class="badge" hidden>Готово</span>
+    </div>
+    <form id="popup-form" class="popup-body">
+      <label class="field">
+        <span>Название</span>
+        <input id="p-title" type="text" maxlength="48" required>
+      </label>
+      <label class="field">
+        <span>URL</span>
+        <input id="p-url" type="url" required>
+      </label>
+      <label class="field">
+        <span>Пространство</span>
+        <select id="p-space"></select>
+      </label>
+      <label class="field">
+        <span>Куда добавить</span>
+        <select id="p-target"></select>
+      </label>
+      <div class="popup-actions">
+        <button type="submit" id="p-submit" class="btn primary">Добавить плитку</button>
+      </div>
+      <div id="p-msg" class="msg" hidden></div>
+    </form>
+  </div>
+  <script src="js/popup.js"></script>
+</body>
+</html>
