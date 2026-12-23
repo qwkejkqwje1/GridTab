@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GridTab",
-  "version": "3.8.1",
+  "version": "3.9.0",
   "description": "Быстрая стартовая страница со свободной сеткой, умным поиском Google (картинка + текст, голос, Режим ИИ), задачами GTA SA со звёздами и Google Tasks OAuth, процедурными анимациями и модульными виджетами",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
@@ -73,6 +73,12 @@
         "default": "Alt+Shift+S"
       },
       "description": "Параллельный просмотр: GridTab справа"
+    },
+    "muninn-quick": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Быстрая заметка в Muninn"
     }
   }
 }
