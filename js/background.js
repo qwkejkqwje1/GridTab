@@ -473,14 +473,3 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     return true;
   }
 });
-
-/* ---- Muninn: быстрая заметка и досылка очереди ---- */
-importScripts('muninn.js');
-chrome.commands.onCommand.addListener(command => {
-  if (command !== 'muninn-quick') return;
-  chrome.windows.create({ url: chrome.runtime.getURL('muninn.html'), type: 'popup', width: 420, height: 620 });
-});
-chrome.alarms.create('muninn-flush', { periodInMinutes: 5 });
-chrome.alarms.onAlarm.addListener(alarm => {
-  if (alarm.name === 'muninn-flush') self.Muninn.flush().catch(() => {});
-});
